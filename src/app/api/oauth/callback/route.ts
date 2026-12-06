@@ -12,6 +12,9 @@ export function GET(request: NextRequest) {
 ${ok ? "<script>setTimeout(function(){window.close()},1500)</script>" : ""}</body></html>`;
   return new Response(html, {
     status: ok ? 200 : 400,
-    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
   });
 }

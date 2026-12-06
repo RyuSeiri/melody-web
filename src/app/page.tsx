@@ -22,7 +22,12 @@ export default function Home() {
 
           <div className="section-title">
             <span data-i18n="myPlaylists">My playlists</span>
-            <button id="new-playlist" className="icon-button" data-i18n-title="newPlaylist" title="New playlist">
+            <button
+              id="new-playlist"
+              className="icon-button"
+              data-i18n-title="newPlaylist"
+              title="New playlist"
+            >
               <i data-lucide="plus"></i>
             </button>
           </div>
@@ -33,12 +38,27 @@ export default function Home() {
               <i data-lucide="palette"></i>
               <span data-i18n="appearance">Appearance</span>
             </div>
-            <select id="theme" data-i18n-title="appearance" title="Appearance" defaultValue="dark">
-              <option value="system" data-i18n="followSystem">System</option>
-              <option value="dark" data-i18n="dark">Dark</option>
-              <option value="light" data-i18n="light">Light</option>
-              <option value="ocean" data-i18n="ocean">Ocean</option>
-              <option value="forest" data-i18n="forest">Forest</option>
+            <select
+              id="theme"
+              data-i18n-title="appearance"
+              title="Appearance"
+              defaultValue="dark"
+            >
+              <option value="system" data-i18n="followSystem">
+                System
+              </option>
+              <option value="dark" data-i18n="dark">
+                Dark
+              </option>
+              <option value="light" data-i18n="light">
+                Light
+              </option>
+              <option value="ocean" data-i18n="ocean">
+                Ocean
+              </option>
+              <option value="forest" data-i18n="forest">
+                Forest
+              </option>
             </select>
           </div>
           <div className="theme-picker">
@@ -85,7 +105,12 @@ export default function Home() {
 
       <section id="lyrics-panel" hidden>
         <div id="lyrics-backdrop" className="lyrics-backdrop"></div>
-        <button id="lyrics-close" className="icon-button lyrics-close" data-i18n-title="closeLyrics" title="Close lyrics">
+        <button
+          id="lyrics-close"
+          className="icon-button lyrics-close"
+          data-i18n-title="closeLyrics"
+          title="Close lyrics"
+        >
           <i data-lucide="chevron-down"></i>
         </button>
         <div className="lyrics-layout">
@@ -101,46 +126,98 @@ export default function Home() {
 
       <footer id="player">
         <div className="now-playing">
-          <button id="np-cover-button" className="np-cover-button" data-i18n-title="lyrics" title="Lyrics">
+          <button
+            id="np-cover-button"
+            className="np-cover-button"
+            data-i18n-title="lyrics"
+            title="Lyrics"
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img id="np-cover" alt="" />
           </button>
           <div className="np-text">
-            <div id="np-title" className="np-title" data-i18n="notPlaying">Not playing</div>
+            <div id="np-title" className="np-title" data-i18n="notPlaying">
+              Not playing
+            </div>
             <div id="np-sub" className="np-sub muted"></div>
           </div>
         </div>
         <div className="transport">
           <div className="buttons">
-            <button id="repeat" className="icon-button" data-i18n-title="repeatAll" title="Repeat all">
+            <button
+              id="repeat"
+              className="icon-button"
+              data-i18n-title="repeatAll"
+              title="Repeat all"
+            >
               <i data-lucide="repeat-2"></i>
             </button>
-            <button id="prev" className="icon-button" data-i18n-title="previous" title="Previous (Ctrl+←)">
+            <button
+              id="prev"
+              className="icon-button"
+              data-i18n-title="previous"
+              title="Previous (Ctrl+←)"
+            >
               <i data-lucide="skip-back"></i>
             </button>
-            <button id="play" className="play-button" data-i18n-title="playPause" title="Play/pause (Space)">
+            <button
+              id="play"
+              className="play-button"
+              data-i18n-title="playPause"
+              title="Play/pause (Space)"
+            >
               <i data-lucide="play"></i>
             </button>
-            <button id="next" className="icon-button" data-i18n-title="next" title="Next (Ctrl+→)">
+            <button
+              id="next"
+              className="icon-button"
+              data-i18n-title="next"
+              title="Next (Ctrl+→)"
+            >
               <i data-lucide="skip-forward"></i>
             </button>
-            <button id="lyrics-toggle" className="icon-button" data-i18n-title="lyrics" title="Lyrics">
+            <button
+              id="lyrics-toggle"
+              className="icon-button"
+              data-i18n-title="lyrics"
+              title="Lyrics"
+            >
               <i data-lucide="mic-vocal"></i>
             </button>
           </div>
           <div className="progress">
-            <span id="time-current" className="time">0:00</span>
+            <span id="time-current" className="time">
+              0:00
+            </span>
             <input id="seek" type="range" min="0" max="1000" defaultValue="0" />
-            <span id="time-total" className="time">0:00</span>
+            <span id="time-total" className="time">
+              0:00
+            </span>
           </div>
         </div>
         <div className="extras">
-          <select id="quality" data-i18n-title="onlineQuality" title="Online quality" defaultValue="exhigh">
-            <option value="standard" data-i18n="qualityStandard">Standard</option>
-            <option value="exhigh" data-i18n="qualityHigh">High</option>
-            <option value="lossless" data-i18n="qualityLossless">Lossless</option>
+          <select
+            id="quality"
+            data-i18n-title="onlineQuality"
+            title="Online quality"
+            defaultValue="exhigh"
+          >
+            <option value="standard" data-i18n="qualityStandard">
+              Standard
+            </option>
+            <option value="exhigh" data-i18n="qualityHigh">
+              High
+            </option>
+            <option value="lossless" data-i18n="qualityLossless">
+              Lossless
+            </option>
           </select>
-          <button id="mute" className="icon-button volume-button" data-i18n-title="mute" title="Mute">
+          <button
+            id="mute"
+            className="icon-button volume-button"
+            data-i18n-title="mute"
+            title="Mute"
+          >
             <i data-lucide="volume-2"></i>
           </button>
           <input id="volume" type="range" min="0" max="100" defaultValue="80" />
@@ -148,33 +225,62 @@ export default function Home() {
       </footer>
 
       <dialog id="login-dialog">
-        <h2 id="login-title" data-i18n="login">Login</h2>
+        <h2 id="login-title" data-i18n="login">
+          Login
+        </h2>
         <div className="tabs" id="login-tabs">
-          <button className="tab active" data-tab="qr" data-i18n="qrLogin">QR login</button>
-          <button className="tab" data-tab="cookie" data-i18n="cookieLogin">Cookie login</button>
+          <button className="tab active" data-tab="qr" data-i18n="qrLogin">
+            QR login
+          </button>
+          <button className="tab" data-tab="cookie" data-i18n="cookieLogin">
+            Cookie login
+          </button>
         </div>
         <div className="tab-panel" data-panel="qr">
           <div id="qq-login-methods" className="tabs login-methods" hidden>
-            <button className="tab active" data-login-method="qq">QQ</button>
-            <button className="tab" data-login-method="wechat">WeChat</button>
+            <button className="tab active" data-login-method="qq">
+              QQ
+            </button>
+            <button className="tab" data-login-method="wechat">
+              WeChat
+            </button>
           </div>
           <div className="qr-box">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img id="qr-image" data-i18n-alt="qrCode" alt="QR code" />
           </div>
-          <div id="qr-status" className="muted" data-i18n="gettingQRCode">Getting QR code…</div>
-          <a id="qr-open" className="qr-open" target="_blank" rel="noopener noreferrer" data-i18n="openAuthorizePage" hidden>
+          <div id="qr-status" className="muted" data-i18n="gettingQRCode">
+            Getting QR code…
+          </div>
+          <a
+            id="qr-open"
+            className="qr-open"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="openAuthorizePage"
+            hidden
+          >
             Open the sign-in page
           </a>
-          <button id="qr-refresh" data-i18n="refreshQRCode" hidden>Refresh QR code</button>
+          <button id="qr-refresh" data-i18n="refreshQRCode" hidden>
+            Refresh QR code
+          </button>
         </div>
         <div className="tab-panel" data-panel="cookie" hidden>
           <p id="cookie-hint" className="muted small"></p>
-          <textarea id="cookie-input" rows={5} placeholder="name=value; name2=value2; ..."></textarea>
-          <button id="cookie-submit" className="primary" data-i18n="login">Login</button>
+          <textarea
+            id="cookie-input"
+            rows={5}
+            placeholder="name=value; name2=value2; ..."
+          ></textarea>
+          <button id="cookie-submit" className="primary" data-i18n="login">
+            Login
+          </button>
         </div>
         <div className="dialog-actions">
-          <button id="login-close" data-i18n="close">Close</button>
+          <button id="login-close" data-i18n="close">
+            Close
+          </button>
         </div>
       </dialog>
 
@@ -183,8 +289,12 @@ export default function Home() {
           <h2 id="prompt-title"></h2>
           <input id="prompt-input" type="text" maxLength={60} />
           <div className="dialog-actions">
-            <button value="cancel" formNoValidate data-i18n="cancel">Cancel</button>
-            <button value="ok" className="primary" data-i18n="confirm">OK</button>
+            <button value="cancel" formNoValidate data-i18n="cancel">
+              Cancel
+            </button>
+            <button value="ok" className="primary" data-i18n="confirm">
+              OK
+            </button>
           </div>
         </form>
       </dialog>

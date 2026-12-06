@@ -58,7 +58,9 @@ export class AppleProvider implements MusicProvider {
   async qrcode(): Promise<string> {
     const token = process.env.APPLE_MUSIC_USER_TOKEN?.trim();
     if (!token)
-      throw new Error("Apple Music 用户授权尚需 MusicKit JS 集成；暂时可通过 APPLE_MUSIC_USER_TOKEN 配置");
+      throw new Error(
+        "Apple Music 用户授权尚需 MusicKit JS 集成；暂时可通过 APPLE_MUSIC_USER_TOKEN 配置",
+      );
     this.account = { userToken: token };
     this.storage.save(this.account);
     return qrDataURL("https://music.apple.com/");
@@ -94,7 +96,9 @@ export class AppleProvider implements MusicProvider {
 
   playback(): Promise<PlaybackSource> {
     return Promise.reject(
-      new Error("Apple Music 必须通过官方 MusicKit JS 播放，当前版本不提取音频流"),
+      new Error(
+        "Apple Music 必须通过官方 MusicKit JS 播放，当前版本不提取音频流",
+      ),
     );
   }
 
@@ -110,9 +114,10 @@ export class AppleProvider implements MusicProvider {
       id: str(item.id),
       name: str(item.attributes?.name),
       source: "apple" as const,
-      cover: str(item.attributes?.artwork?.url)
-        ?.replace("{w}", "300")
-        .replace("{h}", "300") || undefined,
+      cover:
+        str(item.attributes?.artwork?.url)
+          ?.replace("{w}", "300")
+          .replace("{h}", "300") || undefined,
       owned: true,
     }));
   }
@@ -120,7 +125,7 @@ export class AppleProvider implements MusicProvider {
   async playlistSongs(playlist: Playlist): Promise<Song[]> {
     const data = await this.api(
       `me/library/playlists/${encodeURIComponent(playlist.id)}`,
-      { "include": "tracks" },
+      { include: "tracks" },
       true,
     );
     return (data.data?.[0]?.relationships?.tracks?.data ?? []).map(track);
@@ -132,8 +137,7 @@ export class AppleProvider implements MusicProvider {
     user = false,
   ): Promise<any> {
     const developerToken = process.env.APPLE_MUSIC_DEVELOPER_TOKEN?.trim();
-    if (!developerToken)
-      throw new Error("未配置 APPLE_MUSIC_DEVELOPER_TOKEN");
+    if (!developerToken) throw new Error("未配置 APPLE_MUSIC_DEVELOPER_TOKEN");
     const headers: Record<string, string> = {
       Authorization: `Bearer ${developerToken}`,
     };

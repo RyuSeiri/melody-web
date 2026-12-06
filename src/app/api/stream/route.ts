@@ -15,7 +15,8 @@ const PASSTHROUGH = [
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const target = verifyStreamParams(params.get("p"), params.get("s"));
-  if (!target) return new Response("Invalid or expired stream link", { status: 403 });
+  if (!target)
+    return new Response("Invalid or expired stream link", { status: 403 });
 
   const headers: Record<string, string> = { "User-Agent": USER_AGENT };
   if (target.referer) headers.Referer = target.referer;
@@ -33,13 +34,16 @@ export async function GET(request: NextRequest) {
     return new Response("Upstream unavailable", { status: 502 });
   }
   if (!upstream.ok && upstream.status !== 206)
-    return new Response(`Upstream returned ${upstream.status}`, { status: 502 });
+    return new Response(`Upstream returned ${upstream.status}`, {
+      status: 502,
+    });
 
   const out = new Headers({ "Cache-Control": "private, max-age=3600" });
   for (const name of PASSTHROUGH) {
     const value = upstream.headers.get(name);
     if (value) out.set(name, value);
   }
-  if (upstream.status === 206 && !out.has("accept-ranges")) out.set("accept-ranges", "bytes");
+  if (upstream.status === 206 && !out.has("accept-ranges"))
+    out.set("accept-ranges", "bytes");
   return new Response(upstream.body, { status: upstream.status, headers: out });
 }

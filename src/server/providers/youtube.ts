@@ -50,7 +50,8 @@ export class YouTubeProvider implements MusicProvider {
   readonly id = "youtube" as const;
   readonly cookieLogin = false;
   readonly qrHint = "请在浏览器完成 Google 授权";
-  readonly note = "YouTube 官方仅支持 IFrame 播放，当前版本提供搜索和歌单，不直接提取音频流。";
+  readonly note =
+    "YouTube 官方仅支持 IFrame 播放，当前版本提供搜索和歌单，不直接提取音频流。";
   private account: YouTubeAccount | undefined;
   private readonly oauth = new WebOAuth();
 
@@ -80,7 +81,9 @@ export class YouTubeProvider implements MusicProvider {
 
   async qrcode(): Promise<QRCodeResult> {
     if (!this.clientId || !this.clientSecret)
-      throw new Error("未配置 YOUTUBE_OAUTH_CLIENT_ID / YOUTUBE_OAUTH_CLIENT_SECRET");
+      throw new Error(
+        "未配置 YOUTUBE_OAUTH_CLIENT_ID / YOUTUBE_OAUTH_CLIENT_SECRET",
+      );
     return this.oauth.start((redirectUri, state, challenge) => {
       const params = new URLSearchParams({
         client_id: this.clientId,
@@ -102,15 +105,22 @@ export class YouTubeProvider implements MusicProvider {
     const result = this.oauth.poll();
     if (result.state !== "success") return result;
     try {
-      const token = await this.exchange(result.value.code, result.value.redirectUri, result.value.verifier);
+      const token = await this.exchange(
+        result.value.code,
+        result.value.redirectUri,
+        result.value.verifier,
+      );
       this.account = {
         accessToken: str(token.access_token),
         refreshToken: str(token.refresh_token) || undefined,
         expiresAt: Date.now() + num(token.expires_in) * 1000,
       };
-      const profile = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
-        headers: { Authorization: `Bearer ${this.account.accessToken}` },
-      }).then((response) => readJSON(response, "Google 账户"));
+      const profile = await fetch(
+        "https://openidconnect.googleapis.com/v1/userinfo",
+        {
+          headers: { Authorization: `Bearer ${this.account.accessToken}` },
+        },
+      ).then((response) => readJSON(response, "Google 账户"));
       this.account.nickname = str(profile.name) || "Google 用户";
       this.account.avatar = str(profile.picture) || undefined;
       this.storage.save(this.account);
@@ -147,7 +157,9 @@ export class YouTubeProvider implements MusicProvider {
 
   playback(): Promise<PlaybackSource> {
     return Promise.reject(
-      new Error("YouTube 要求通过官方 IFrame Player 播放，当前版本不支持直接音频播放"),
+      new Error(
+        "YouTube 要求通过官方 IFrame Player 播放，当前版本不支持直接音频播放",
+      ),
     );
   }
 
@@ -199,7 +211,10 @@ export class YouTubeProvider implements MusicProvider {
     return (data.items ?? []).map(video);
   }
 
-  private async publicApi(resource: string, params: Record<string, string>): Promise<any> {
+  private async publicApi(
+    resource: string,
+    params: Record<string, string>,
+  ): Promise<any> {
     if (!this.apiKey) throw new Error("未配置 YOUTUBE_API_KEY");
     const query = new URLSearchParams({ ...params, key: this.apiKey });
     const response = await fetch(
@@ -212,7 +227,10 @@ export class YouTubeProvider implements MusicProvider {
     return data;
   }
 
-  private async privateApi(resource: string, params: Record<string, string>): Promise<any> {
+  private async privateApi(
+    resource: string,
+    params: Record<string, string>,
+  ): Promise<any> {
     const token = await this.accessToken();
     const response = await fetch(
       `https://www.googleapis.com/youtube/v3/${resource}?${new URLSearchParams(params)}`,
@@ -226,9 +244,16 @@ export class YouTubeProvider implements MusicProvider {
 
   private async accessToken(): Promise<string> {
     if (!this.account?.accessToken) throw new Error("请先登录 YouTube Music");
-    if (this.account.expiresAt - Date.now() > 60_000) return this.account.accessToken;
-    if (!this.account.refreshToken) throw new Error("Google 登录已过期，请重新登录");
-    const token = await this.exchange(undefined, undefined, undefined, this.account.refreshToken);
+    if (this.account.expiresAt - Date.now() > 60_000)
+      return this.account.accessToken;
+    if (!this.account.refreshToken)
+      throw new Error("Google 登录已过期，请重新登录");
+    const token = await this.exchange(
+      undefined,
+      undefined,
+      undefined,
+      this.account.refreshToken,
+    );
     this.account.accessToken = str(token.access_token);
     this.account.expiresAt = Date.now() + num(token.expires_in) * 1000;
     this.storage.save(this.account);

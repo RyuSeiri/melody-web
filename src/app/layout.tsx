@@ -1,4 +1,5 @@
 ﻿import type { Metadata, Viewport } from "next";
+import type { PropsWithChildren } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ export const viewport: Viewport = {
   themeColor: "#121214",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: PropsWithChildren) {
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
       <body>{children}</body>

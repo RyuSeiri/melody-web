@@ -13,7 +13,8 @@ import { DeezerProvider } from "./providers/deezer";
 import { Store, dataDir } from "./store";
 
 export const SESSION_COOKIE = "melody_sid";
-const SESSION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const SESSION_ID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const IDLE_MS = 30 * 60 * 1000;
 
 export interface Session {

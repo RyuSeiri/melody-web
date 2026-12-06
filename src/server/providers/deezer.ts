@@ -32,9 +32,7 @@ function track(item: any): Song {
     album: str(item.album?.title),
     duration: num(item.duration),
     cover:
-      str(item.album?.cover_big) ||
-      str(item.album?.cover_medium) ||
-      undefined,
+      str(item.album?.cover_big) || str(item.album?.cover_medium) || undefined,
     extra: { previewUrl: str(item.preview) || undefined },
   };
 }
@@ -43,7 +41,8 @@ export class DeezerProvider implements MusicProvider {
   readonly id = "deezer" as const;
   readonly cookieLogin = false;
   readonly qrHint = "请在浏览器完成 Deezer 授权";
-  readonly note = "可播放官方提供的 30 秒试听；完整歌曲仅支持 Deezer 官方 SDK。";
+  readonly note =
+    "可播放官方提供的 30 秒试听；完整歌曲仅支持 Deezer 官方 SDK。";
   private account: DeezerAccount | undefined;
   private readonly oauth = new WebOAuth();
 
@@ -86,12 +85,14 @@ export class DeezerProvider implements MusicProvider {
     if (result.state !== "success") return result;
     try {
       const response = await fetch(
-        `https://connect.deezer.com/oauth/access_token.php?${new URLSearchParams({
-          app_id: this.appId,
-          secret: this.appSecret,
-          code: result.value.code,
-          output: "json",
-        })}`,
+        `https://connect.deezer.com/oauth/access_token.php?${new URLSearchParams(
+          {
+            app_id: this.appId,
+            secret: this.appSecret,
+            code: result.value.code,
+            output: "json",
+          },
+        )}`,
       );
       const token = await readJSON(response, "Deezer 授权");
       this.account = { accessToken: str(token.access_token) };
@@ -149,20 +150,28 @@ export class DeezerProvider implements MusicProvider {
   }
 
   async playlistSongs(playlist: Playlist): Promise<Song[]> {
-    const data = await this.api(`playlist/${encodeURIComponent(playlist.id)}/tracks`, {
-      limit: "50",
-    });
+    const data = await this.api(
+      `playlist/${encodeURIComponent(playlist.id)}/tracks`,
+      {
+        limit: "50",
+      },
+    );
     return (data.data ?? []).map(track);
   }
 
-  private async api(path: string, params: Record<string, string> = {}): Promise<any> {
+  private async api(
+    path: string,
+    params: Record<string, string> = {},
+  ): Promise<any> {
     const query = new URLSearchParams(params);
-    if (this.account?.accessToken) query.set("access_token", this.account.accessToken);
+    if (this.account?.accessToken)
+      query.set("access_token", this.account.accessToken);
     const response = await fetch(`https://api.deezer.com/${path}?${query}`, {
       signal: AbortSignal.timeout(15000),
     });
     const data = await readJSON(response, "Deezer");
-    if (data.error) throw new Error(str(data.error.message) || "Deezer 请求失败");
+    if (data.error)
+      throw new Error(str(data.error.message) || "Deezer 请求失败");
     return data;
   }
 }

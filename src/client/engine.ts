@@ -107,19 +107,21 @@ function localizeStaticText(): void {
   document.querySelectorAll<HTMLElement>("[data-i18n]").forEach((node) => {
     node.textContent = t(node.dataset.i18n!);
   });
-  document.querySelectorAll<HTMLElement>("[data-i18n-title]").forEach((node) => {
-    node.title = t(node.dataset.i18nTitle!);
-  });
-  document.querySelectorAll<HTMLInputElement>("[data-i18n-placeholder]").forEach(
-    (node) => {
+  document
+    .querySelectorAll<HTMLElement>("[data-i18n-title]")
+    .forEach((node) => {
+      node.title = t(node.dataset.i18nTitle!);
+    });
+  document
+    .querySelectorAll<HTMLInputElement>("[data-i18n-placeholder]")
+    .forEach((node) => {
       node.placeholder = t(node.dataset.i18nPlaceholder!);
-    },
-  );
-  document.querySelectorAll<HTMLImageElement>("[data-i18n-alt]").forEach(
-    (node) => {
+    });
+  document
+    .querySelectorAll<HTMLImageElement>("[data-i18n-alt]")
+    .forEach((node) => {
       node.alt = t(node.dataset.i18nAlt!);
-    },
-  );
+    });
 }
 
 function applyLanguage(language: Language): void {
@@ -248,7 +250,7 @@ function renderSongs(songs: Song[], emptyText: string): void {
           textContent:
             song.source === "local"
               ? t("localSource")
-              : SHORT_NAMES[song.source] ?? song.source,
+              : (SHORT_NAMES[song.source] ?? song.source),
         }),
       );
     }
@@ -394,7 +396,11 @@ async function createPlaylistAndAdd(songs: Song[]): Promise<void> {
 
 function showSongMenu(song: Song, index: number, x: number, y: number): void {
   const items: MenuItem[] = [
-    { label: t("play"), icon: "play", action: () => playList(listSongs, index) },
+    {
+      label: t("play"),
+      icon: "play",
+      action: () => playList(listSongs, index),
+    },
     { label: t("playNext"), icon: "list-video", action: () => playNext(song) },
     { kind: "sep", label: "" },
     { kind: "label", label: t("addToPlaylist") },
@@ -576,7 +582,8 @@ async function showLocal(songs?: Song[]): Promise<void> {
       ? t("localSummary", { songs: list.length, folders: folders.length })
       : t("addFolderPrompt"),
   );
-  if (list.length) addAction(t("playAll"), () => playList(list, 0), true, "play");
+  if (list.length)
+    addAction(t("playAll"), () => playList(list, 0), true, "play");
   addAction(
     t("addFolder"),
     () => void libraryTask(melody.local.addFolder()),
@@ -606,12 +613,7 @@ async function showLocal(songs?: Song[]): Promise<void> {
     );
     renderIcons(viewActions);
   }
-  renderSongs(
-    list,
-    folders.length
-      ? t("noLocalMusic")
-      : t("localEmpty"),
-  );
+  renderSongs(list, folders.length ? t("noLocalMusic") : t("localEmpty"));
 }
 
 async function libraryTask(task: Promise<Song[]>): Promise<void> {
@@ -647,31 +649,38 @@ async function showPlaylist(playlist: Playlist): Promise<void> {
       playlist.name,
       `${t("playlistSummary", {
         songs: songs.length,
-        source: online ? PROVIDER_NAMES[playlist.source as ProviderId] : t("localPlaylist"),
+        source: online
+          ? PROVIDER_NAMES[playlist.source as ProviderId]
+          : t("localPlaylist"),
       })}`,
       playlist.cover ?? songs.find((s) => s.cover)?.cover ?? PLACEHOLDER_COVER,
     );
     if (songs.length)
       addAction(t("playAll"), () => playList(songs, 0), true, "play");
     if (songs.length && online) {
-      addAction(t("saveToLocalPlaylist"), () => {
-        const rect = viewActions.getBoundingClientRect();
-        showMenu(
-          [
-            ...localPlaylists.map((p) => ({
-              label: p.name,
-              action: () => void addToPlaylist(p, songs),
-            })),
-            {
-              label: t("createPlaylist"),
-              icon: "plus",
-              action: () => void createPlaylistAndAdd(songs),
-            },
-          ],
-          rect.left,
-          rect.bottom,
-        );
-      }, false, "bookmark-plus");
+      addAction(
+        t("saveToLocalPlaylist"),
+        () => {
+          const rect = viewActions.getBoundingClientRect();
+          showMenu(
+            [
+              ...localPlaylists.map((p) => ({
+                label: p.name,
+                action: () => void addToPlaylist(p, songs),
+              })),
+              {
+                label: t("createPlaylist"),
+                icon: "plus",
+                action: () => void createPlaylistAndAdd(songs),
+              },
+            ],
+            rect.left,
+            rect.bottom,
+          );
+        },
+        false,
+        "bookmark-plus",
+      );
     }
     if (playlist.source === "local") {
       addAction(t("rename"), async () => {
@@ -687,7 +696,8 @@ async function showPlaylist(playlist: Playlist): Promise<void> {
         }
       });
       addAction(t("deletePlaylist"), async () => {
-        if (!confirm(t("deletePlaylistConfirm", { name: playlist.name }))) return;
+        if (!confirm(t("deletePlaylistConfirm", { name: playlist.name })))
+          return;
         await melody.playlists.remove(playlist.id);
         await loadLocalPlaylists();
         void showLocal();
@@ -784,7 +794,10 @@ function renderProviderSections(): void {
         });
         login.addEventListener("click", () => openLogin(p.id));
         accountBox.append(
-          el("span", { className: "name muted", textContent: t("notLoggedIn") }),
+          el("span", {
+            className: "name muted",
+            textContent: t("notLoggedIn"),
+          }),
           login,
         );
       }
@@ -819,7 +832,9 @@ async function loadProviderPlaylists(id: ProviderId): Promise<void> {
     providerPlaylists[id] = await melody.music.playlists(id);
   } catch (error) {
     providerPlaylists[id] = [];
-    toast(`${PROVIDER_NAMES[id]} ${t("playlistLoadFailed")}：${errorMessage(error)}`);
+    toast(
+      `${PROVIDER_NAMES[id]} ${t("playlistLoadFailed")}：${errorMessage(error)}`,
+    );
   }
   renderProviderSections();
 }
@@ -834,7 +849,11 @@ async function logoutProvider(id: ProviderId): Promise<void> {
 
 async function loadLocalPlaylists(): Promise<void> {
   localPlaylists = await melody.playlists.list();
-  renderPlaylistNav($("local-playlists"), localPlaylists, t("newPlaylistPrompt"));
+  renderPlaylistNav(
+    $("local-playlists"),
+    localPlaylists,
+    t("newPlaylistPrompt"),
+  );
 }
 
 $("new-playlist").addEventListener("click", async () => {
@@ -1055,8 +1074,7 @@ async function playIndex(index: number): Promise<void> {
     const source = await melody.music.playback(song, settings.quality);
     if (token !== playToken) return;
     audio.src = source.url;
-    if (source.trial)
-      toast(t("previewOnly", { title: song.title }), 4000);
+    if (source.trial) toast(t("previewOnly", { title: song.title }), 4000);
     // Media errors are reported through the audio "error" event.
     audio.play().catch(() => undefined);
   } catch (error) {
@@ -1066,10 +1084,7 @@ async function playIndex(index: number): Promise<void> {
 
 function handleFailure(message: string): void {
   const token = playToken;
-  toast(
-    t("playbackFailed", { title: current?.title ?? "", message }),
-    4500,
-  );
+  toast(t("playbackFailed", { title: current?.title ?? "", message }), 4500);
   setPlayingUI(false);
   consecutiveFailures++;
   if (queue.length > 1 && consecutiveFailures < Math.min(queue.length, 5)) {
@@ -1261,7 +1276,13 @@ let volumeBeforeMute = settings.volume;
 function renderMuteButton(): void {
   const muted = audio.muted || audio.volume === 0;
   $("mute").replaceChildren(
-    icon(audio.volume === 0 || muted ? "volume-x" : audio.volume < 0.5 ? "volume-1" : "volume-2"),
+    icon(
+      audio.volume === 0 || muted
+        ? "volume-x"
+        : audio.volume < 0.5
+          ? "volume-1"
+          : "volume-2",
+    ),
   );
   $("mute").title = t(muted ? "unmute" : "mute");
   $("mute").setAttribute("aria-label", t(muted ? "unmute" : "mute"));
@@ -1288,7 +1309,8 @@ volume.addEventListener("input", () => {
 $("mute").addEventListener("click", () => {
   if (audio.muted || audio.volume === 0) {
     audio.muted = false;
-    audio.volume = volumeBeforeMute > 0 ? volumeBeforeMute : settings.volume || 0.8;
+    audio.volume =
+      volumeBeforeMute > 0 ? volumeBeforeMute : settings.volume || 0.8;
     volume.value = String(Math.round(audio.volume * 100));
   } else {
     volumeBeforeMute = audio.volume;

@@ -26,7 +26,9 @@ export class AmazonProvider implements MusicProvider {
   }
 
   private unsupported(action: string): never {
-    throw new Error(`Amazon Music ${action}需要官方闭测 API 批准和 Login with Amazon 凭据`);
+    throw new Error(
+      `Amazon Music ${action}需要官方闭测 API 批准和 Login with Amazon 凭据`,
+    );
   }
 
   qrcode(): Promise<string> {

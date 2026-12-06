@@ -343,9 +343,7 @@ export class QQAuth {
   private async pollWeChat(): Promise<ScanState> {
     if (!this.wechatUUID) return { state: "expired" };
     const generation = this.generation;
-    const url = new URL(
-      "https://long.open.weixin.qq.com/connect/l/qrconnect",
-    );
+    const url = new URL("https://long.open.weixin.qq.com/connect/l/qrconnect");
     const params = new URLSearchParams({
       uuid: this.wechatUUID,
       _: String(Date.now()),
@@ -413,7 +411,14 @@ export class QQAuth {
         Origin: "https://y.qq.com",
       },
       body: JSON.stringify({
-        comm: { g_tk: 5381, platform: "yqq", ct: 24, cv: 0, tmeLoginType: "1", tmeAppID: "qqmusic" },
+        comm: {
+          g_tk: 5381,
+          platform: "yqq",
+          ct: 24,
+          cv: 0,
+          tmeLoginType: "1",
+          tmeAppID: "qqmusic",
+        },
         req: {
           module: "music.login.LoginServer",
           method: "Login",
@@ -427,7 +432,9 @@ export class QQAuth {
     });
     this.checkGeneration(generation);
     if (!response.ok)
-      throw new Error(`微信授权已完成，但 QQ 音乐登录失败（HTTP ${response.status}）`);
+      throw new Error(
+        `微信授权已完成，但 QQ 音乐登录失败（HTTP ${response.status}）`,
+      );
     this.jar.collect(response, loginURL);
     this.absorbJar();
     const json: Json = await response.json().catch(() => null);

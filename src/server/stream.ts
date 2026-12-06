@@ -10,7 +10,10 @@ export interface StreamTarget {
 }
 
 function signature(payload: string): string {
-  return crypto.createHmac("sha256", serverKey()).update(`stream:${payload}`).digest("base64url");
+  return crypto
+    .createHmac("sha256", serverKey())
+    .update(`stream:${payload}`)
+    .digest("base64url");
 }
 
 /** Wraps an upstream media URL in a signed, expiring proxy URL so the proxy cannot be used for arbitrary hosts. */
@@ -29,14 +32,23 @@ export function verifyStreamParams(
   if (!payload || !sig) return undefined;
   const expected = Buffer.from(signature(payload));
   const actual = Buffer.from(sig);
-  if (expected.length !== actual.length || !crypto.timingSafeEqual(expected, actual))
+  if (
+    expected.length !== actual.length ||
+    !crypto.timingSafeEqual(expected, actual)
+  )
     return undefined;
   try {
-    const { u, r, e } = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-    if (typeof u !== "string" || typeof e !== "number" || e < now) return undefined;
+    const { u, r, e } = JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf8"),
+    );
+    if (typeof u !== "string" || typeof e !== "number" || e < now)
+      return undefined;
     const url = new URL(u);
     if (url.protocol !== "https:" && url.protocol !== "http:") return undefined;
-    return { url: url.toString(), referer: typeof r === "string" ? r : undefined };
+    return {
+      url: url.toString(),
+      referer: typeof r === "string" ? r : undefined,
+    };
   } catch {
     return undefined;
   }

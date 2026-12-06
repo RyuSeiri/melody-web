@@ -24,7 +24,10 @@ function provider(session: Session, id: unknown): MusicProvider {
 }
 
 /** Routes media through the server when the browser cannot fetch it directly. */
-export function browserPlayable(song: Song, source: PlaybackSource): PlaybackSource {
+export function browserPlayable(
+  song: Song,
+  source: PlaybackSource,
+): PlaybackSource {
   let url: URL;
   try {
     url = new URL(source.url);
@@ -33,9 +36,13 @@ export function browserPlayable(song: Song, source: PlaybackSource): PlaybackSou
   }
   // QQ CDN nodes validate the Referer like the official web player.
   if (song.source === "qq")
-    return { ...source, url: signStreamURL({ url: source.url, referer: "https://y.qq.com/" }) };
+    return {
+      ...source,
+      url: signStreamURL({ url: source.url, referer: "https://y.qq.com/" }),
+    };
   // Plain-HTTP media would be blocked as mixed content on HTTPS deployments.
-  if (url.protocol === "http:") return { ...source, url: signStreamURL({ url: source.url }) };
+  if (url.protocol === "http:")
+    return { ...source, url: signStreamURL({ url: source.url }) };
   return source;
 }
 
@@ -52,11 +59,17 @@ const handlers: Record<string, Handler> = {
 
   "music:search": (s, id: ProviderId, keyword: string, page: number) => {
     if (typeof keyword !== "string" || !keyword.trim()) return [];
-    return provider(s, id).search(keyword.trim(), Math.max(1, Math.floor(Number(page)) || 1));
+    return provider(s, id).search(
+      keyword.trim(),
+      Math.max(1, Math.floor(Number(page)) || 1),
+    );
   },
   "music:playback": async (s, song: Song, quality: AudioQuality) => {
     if (song?.source === "local") throw new Error(LOCAL_ONLY);
-    return browserPlayable(song, await provider(s, song?.source).playback(song, quality));
+    return browserPlayable(
+      song,
+      await provider(s, song?.source).playback(song, quality),
+    );
   },
   "music:lyric": (s, song: Song) => {
     if (song?.source === "local") throw new Error(LOCAL_ONLY);
@@ -67,8 +80,14 @@ const handlers: Record<string, Handler> = {
     provider(s, playlist?.source).playlistSongs(playlist),
 
   "auth:status": (s, id: ProviderId) => provider(s, id).status(),
-  "auth:qrcode": async (s, id: ProviderId, method?: string): Promise<QRCodeResult> => {
-    const result = await provider(s, id).qrcode(typeof method === "string" ? method : undefined);
+  "auth:qrcode": async (
+    s,
+    id: ProviderId,
+    method?: string,
+  ): Promise<QRCodeResult> => {
+    const result = await provider(s, id).qrcode(
+      typeof method === "string" ? method : undefined,
+    );
     return typeof result === "string" ? { image: result } : result;
   },
   "auth:poll": (s, id: ProviderId) => provider(s, id).poll(),
@@ -79,23 +98,30 @@ const handlers: Record<string, Handler> = {
   "playlists:list": (s) => s.store.listPlaylists(),
   "playlists:create": (s, name: string) => s.store.createPlaylist(name),
   "playlists:remove": (s, id: string) => s.store.deletePlaylist(id),
-  "playlists:rename": (s, id: string, name: string) => s.store.renamePlaylist(id, name),
+  "playlists:rename": (s, id: string, name: string) =>
+    s.store.renamePlaylist(id, name),
   "playlists:songs": (s, id: string) => s.store.playlistSongs(id),
-  "playlists:addSongs": (s, id: string, songs: Song[]) => s.store.addSongs(id, songs),
-  "playlists:removeSong": (s, id: string, key: string) => s.store.removeSong(id, key),
+  "playlists:addSongs": (s, id: string, songs: Song[]) =>
+    s.store.addSongs(id, songs),
+  "playlists:removeSong": (s, id: string, key: string) =>
+    s.store.removeSong(id, key),
 
   "settings:get": (s) => s.store.settings,
-  "settings:set": (s, patch: Partial<Settings>) => s.store.updateSettings(patch),
+  "settings:set": (s, patch: Partial<Settings>) =>
+    s.store.updateSettings(patch),
 };
 
-export type RPCResult = { ok: true; value: unknown } | { ok: false; error: string };
+export type RPCResult =
+  | { ok: true; value: unknown }
+  | { ok: false; error: string };
 
 export async function dispatch(
   session: Session,
   channel: string,
   args: unknown[],
 ): Promise<RPCResult> {
-  if (!Object.hasOwn(handlers, channel)) return { ok: false, error: "未知的请求" };
+  if (!Object.hasOwn(handlers, channel))
+    return { ok: false, error: "未知的请求" };
   try {
     const fn = handlers[channel] as (s: Session, ...a: unknown[]) => unknown;
     return { ok: true, value: (await fn(session, ...args)) ?? null };

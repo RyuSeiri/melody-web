@@ -27,7 +27,11 @@ export class WebOAuth {
   private expiresAt = 0;
 
   async start(
-    authorizeUrl: (redirectUri: string, state: string, challenge: string) => string,
+    authorizeUrl: (
+      redirectUri: string,
+      state: string,
+      challenge: string,
+    ) => string,
   ): Promise<QRCodeResult> {
     this.close();
     this.result = undefined;
@@ -51,7 +55,8 @@ export class WebOAuth {
     for (const [state, flow] of pending)
       if (flow.expiresAt < now) pending.delete(state);
     const flow = pending.get(params.get("state") ?? "");
-    if (!flow) return { ok: false, message: "OAuth 状态校验失败或已过期，请重新登录" };
+    if (!flow)
+      return { ok: false, message: "OAuth 状态校验失败或已过期，请重新登录" };
     pending.delete(flow.state);
     if (params.has("error") || params.has("error_reason")) {
       flow.error =
@@ -66,7 +71,11 @@ export class WebOAuth {
       flow.error = "登录回调缺少授权码";
       return { ok: false, message: flow.error };
     }
-    flow.result = { code, redirectUri: flow.redirectUri, verifier: flow.verifier };
+    flow.result = {
+      code,
+      redirectUri: flow.redirectUri,
+      verifier: flow.verifier,
+    };
     return { ok: true, message: "登录已处理，可以关闭此页面并返回 Melody。" };
   }
 
@@ -89,6 +98,7 @@ export class WebOAuth {
   }
 
   close(): void {
-    if (this.state && pending.get(this.state) === this) pending.delete(this.state);
+    if (this.state && pending.get(this.state) === this)
+      pending.delete(this.state);
   }
 }

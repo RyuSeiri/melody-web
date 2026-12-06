@@ -33,7 +33,9 @@ export const DEFAULT_SETTINGS: Settings = {
 
 export function dataDir(): string {
   // Runtime data lives outside the traced bundle.
-  return path.resolve(/*turbopackIgnore: true*/ process.env.MELODY_DATA_DIR?.trim() || ".data");
+  return path.resolve(
+    /*turbopackIgnore: true*/ process.env.MELODY_DATA_DIR?.trim() || ".data",
+  );
 }
 
 let cachedKey: Buffer | undefined;
@@ -59,17 +61,29 @@ export function serverKey(): Buffer {
 export function seal(json: string): SealedValue {
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv("aes-256-gcm", serverKey(), iv);
-  const encrypted = Buffer.concat([cipher.update(json, "utf8"), cipher.final()]);
+  const encrypted = Buffer.concat([
+    cipher.update(json, "utf8"),
+    cipher.final(),
+  ]);
   return {
-    payload: Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString("base64"),
+    payload: Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString(
+      "base64",
+    ),
   };
 }
 
 export function unseal(value: SealedValue): string {
   const raw = Buffer.from(value.payload, "base64");
-  const decipher = crypto.createDecipheriv("aes-256-gcm", serverKey(), raw.subarray(0, 12));
+  const decipher = crypto.createDecipheriv(
+    "aes-256-gcm",
+    serverKey(),
+    raw.subarray(0, 12),
+  );
   decipher.setAuthTag(raw.subarray(12, 28));
-  return Buffer.concat([decipher.update(raw.subarray(28)), decipher.final()]).toString("utf8");
+  return Buffer.concat([
+    decipher.update(raw.subarray(28)),
+    decipher.final(),
+  ]).toString("utf8");
 }
 
 /** Per-visitor JSON file store, written atomically. */
@@ -110,7 +124,11 @@ export class Store {
   updateSettings(patch: Partial<Settings>): Settings {
     const next: Partial<Settings> = {};
     for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]) {
-      if (patch && Object.hasOwn(patch, key) && typeof patch[key] === typeof DEFAULT_SETTINGS[key])
+      if (
+        patch &&
+        Object.hasOwn(patch, key) &&
+        typeof patch[key] === typeof DEFAULT_SETTINGS[key]
+      )
         (next as Record<string, unknown>)[key] = patch[key];
     }
     this.data.settings = { ...this.data.settings, ...next };
@@ -171,7 +189,13 @@ export class Store {
     };
     this.data.playlists.push(playlist);
     this.save();
-    return { id: playlist.id, name: playlist.name, source: "local", count: 0, owned: true };
+    return {
+      id: playlist.id,
+      name: playlist.name,
+      source: "local",
+      count: 0,
+      owned: true,
+    };
   }
 
   renamePlaylist(id: string, name: string): void {
@@ -196,7 +220,8 @@ export class Store {
     const playlist = this.playlist(id);
     const keys = new Set(playlist.songs.map((s) => s.key));
     const fresh = songs.filter(
-      (s) => s && typeof s.key === "string" && !keys.has(s.key) && keys.add(s.key),
+      (s) =>
+        s && typeof s.key === "string" && !keys.has(s.key) && keys.add(s.key),
     );
     playlist.songs.push(...fresh);
     this.save();

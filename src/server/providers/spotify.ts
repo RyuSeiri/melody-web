@@ -57,7 +57,8 @@ export class SpotifyProvider implements MusicProvider {
   readonly id = "spotify" as const;
   readonly cookieLogin = false;
   readonly qrHint = "请在浏览器完成 Spotify 授权";
-  readonly note = "试听仅在 Spotify 提供预览地址时可用，完整播放需要官方 Web Playback SDK 与 Premium。";
+  readonly note =
+    "试听仅在 Spotify 提供预览地址时可用，完整播放需要官方 Web Playback SDK 与 Premium。";
   private account: SpotifyAccount | undefined;
   private readonly oauth = new WebOAuth();
 
@@ -79,7 +80,9 @@ export class SpotifyProvider implements MusicProvider {
 
   async qrcode(): Promise<QRCodeResult> {
     if (!this.clientId)
-      throw new Error("未配置 SPOTIFY_CLIENT_ID，请先在启动环境中设置 Spotify Client ID");
+      throw new Error(
+        "未配置 SPOTIFY_CLIENT_ID，请先在启动环境中设置 Spotify Client ID",
+      );
     return this.oauth.start((redirectUri, state, challenge) => {
       const params = new URLSearchParams({
         client_id: this.clientId,
@@ -114,7 +117,10 @@ export class SpotifyProvider implements MusicProvider {
       this.account.nickname = str(profile.display_name) || str(profile.id);
       this.account.avatar = str(profile.images?.[0]?.url) || undefined;
       this.storage.save(this.account);
-      return { state: "success", nickname: this.account.nickname ?? "Spotify 用户" };
+      return {
+        state: "success",
+        nickname: this.account.nickname ?? "Spotify 用户",
+      };
     } catch (error) {
       return {
         state: "error",
@@ -148,7 +154,9 @@ export class SpotifyProvider implements MusicProvider {
   async playback(song: Song): Promise<PlaybackSource> {
     const url = str(song.extra?.previewUrl);
     if (!url)
-      throw new Error("Spotify 未提供该歌曲预览；完整播放需使用官方 Web Playback SDK");
+      throw new Error(
+        "Spotify 未提供该歌曲预览；完整播放需使用官方 Web Playback SDK",
+      );
     return { url, trial: true };
   }
 
@@ -169,7 +177,9 @@ export class SpotifyProvider implements MusicProvider {
   }
 
   async playlistSongs(playlist: Playlist): Promise<Song[]> {
-    const data = await this.api(`/playlists/${encodeURIComponent(playlist.id)}/items?limit=50`);
+    const data = await this.api(
+      `/playlists/${encodeURIComponent(playlist.id)}/items?limit=50`,
+    );
     return (data.items ?? [])
       .map((item: any) => item.track ?? item.item)
       .filter((item: any) => item?.id)
@@ -178,16 +188,18 @@ export class SpotifyProvider implements MusicProvider {
 
   private async api(path: string): Promise<any> {
     const token = await this.accessToken();
-    const response = await fetch(`${API}${path.startsWith("/") ? path : `/${path}`}`, {
-      headers: { Authorization: `Bearer ${token}` },
-      signal: AbortSignal.timeout(15000),
-    });
+    const response = await fetch(
+      `${API}${path.startsWith("/") ? path : `/${path}`}`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(15000),
+      },
+    );
     return readJSON(response, "Spotify");
   }
 
   private async accessToken(): Promise<string> {
-    if (!this.account?.accessToken)
-      throw new Error("请先登录 Spotify");
+    if (!this.account?.accessToken) throw new Error("请先登录 Spotify");
     if (this.account.expiresAt - Date.now() > 60_000)
       return this.account.accessToken;
     if (!this.account.refreshToken)
@@ -198,7 +210,8 @@ export class SpotifyProvider implements MusicProvider {
       client_id: this.clientId,
     });
     this.account.accessToken = token.access_token;
-    this.account.refreshToken = token.refresh_token ?? this.account.refreshToken;
+    this.account.refreshToken =
+      token.refresh_token ?? this.account.refreshToken;
     this.account.expiresAt = Date.now() + token.expires_in * 1000;
     this.storage.save(this.account);
     return token.access_token;
