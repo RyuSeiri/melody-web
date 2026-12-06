@@ -1,0 +1,31 @@
+{
+  "name": "melody-web",
+  "productName": "Melody for Web",
+  "version": "0.1.0",
+  "description": "Melody music player for the web, built with Next.js",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "lucide": "^0.562.0",
+    "music-metadata": "^13.0.5",
+    "next": "16.5.0",
+    "qrcode": "^1.5.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "typescript": "^5"
+  }
+}
