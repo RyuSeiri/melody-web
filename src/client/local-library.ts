@@ -12,6 +12,7 @@ export const AUDIO_EXTENSIONS = new Set([
   ".webm",
 ]);
 const COVER_NAMES = ["cover.jpg", "folder.jpg", "cover.png", "front.jpg"];
+const BLOCKED_PICKER_MS = 150;
 
 // Minimal File System Access API surface (Chromium); not yet in TypeScript's DOM lib.
 interface DirHandle {
@@ -190,23 +191,35 @@ export class LocalLibrary {
   async addFolder(): Promise<Song[]> {
     const picker = (window as PickerWindow).showDirectoryPicker;
     if (picker) {
-      let handle: DirHandle;
+      let handle: DirHandle | undefined;
+      const started = performance.now();
       try {
         handle = await picker.call(window, { id: "melody-music", mode: "read" });
       } catch (error) {
-        if ((error as DOMException)?.name === "AbortError") return this.songs();
-        throw error;
+        const name = (error as DOMException)?.name;
+        // A real cancel takes human time; an instant abort means the browser blocked the dialog.
+        if (name === "AbortError" && performance.now() - started < BLOCKED_PICKER_MS)
+          throw new Error("当前浏览器禁止打开文件夹选择器，请在 Chrome 或 Edge 中打开 Melody");
+        if (name === "AbortError") return this.songs();
+        // Picker unavailable here (e.g. cross-origin iframe): use the upload-style picker instead.
       }
-      await this.init();
-      for (const folder of this.folders)
-        if (folder.handle && (await folder.handle.isSameEntry(handle).catch(() => false)))
-          return this.rescan();
-      const folder: Folder = { id: this.uniqueId(handle.name), handle, entries: {} };
-      this.folders.push(folder);
-      await this.scanFolder(folder);
-      return this.songs();
+      if (handle) return this.addHandle(handle);
     }
-    const files = await pickDirectoryFiles();
+    return this.addPickedFiles(await pickDirectoryFiles());
+  }
+
+  private async addHandle(handle: DirHandle): Promise<Song[]> {
+    await this.init();
+    for (const folder of this.folders)
+      if (folder.handle && (await folder.handle.isSameEntry(handle).catch(() => false)))
+        return this.rescan();
+    const folder: Folder = { id: this.uniqueId(handle.name), handle, entries: {} };
+    this.folders.push(folder);
+    await this.scanFolder(folder);
+    return this.songs();
+  }
+
+  private async addPickedFiles(files: File[]): Promise<Song[]> {
     await this.init();
     if (!files.length) return this.songs();
     const root = files[0].webkitRelativePath.split("/")[0] || "Music";
